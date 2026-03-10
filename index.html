@@ -1,0 +1,124 @@
+# ===================== app.py =====================
+from flask import Flask, render_template_string
+
+app = Flask(__name__)
+
+# ----------------- HTML Template -----------------
+html_template = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeoMind AI 🚀</title>
+<style>
+:root { --neon:#00f2ff; --bg:#0d1117; }
+body { margin:0; font-family:'Segoe UI', sans-serif; background:var(--bg); color:white; display:flex; flex-direction:column; height:100vh; }
+.header { text-align:center; padding:15px; font-weight:bold; color:var(--neon); background:#111; }
+#chat-box { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:10px; }
+.msg { padding:10px; border-radius:10px; max-width:80%; }
+.user { background:#1f6feb; align-self:flex-end; }
+.ai { background:#21262d; align-self:flex-start; border-left:3px solid var(--neon); }
+.controls { display:flex; gap:5px; padding:10px; background:#161b22; flex-wrap:wrap; }
+input { flex:1; padding:10px; background:#0d1117; color:white; border:1px solid #333; }
+button, select, .controls a { padding:10px; background:var(--neon); border:none; cursor:pointer; text-decoration:none; font-weight:bold; }
+img, video { max-width:100%; border-radius:8px; margin-top:10px; }
+.contact { flex-direction:column; gap:10px; padding:20px; display:flex; }
+.contact a { color:var(--neon); }
+</style>
+<script src="https://js.puter.com/v2/"></script>
+</head>
+<body>
+
+<div class="header">NeoMind AI 🚀</div>
+
+<div id="chat-box"></div>
+
+<div class="controls">
+    <select id="mode">
+        <option value="chat">Chat</option>
+        <option value="image">Image</option>
+        <option value="video">Video</option>
+    </select>
+
+    <select id="lang">
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+        <option value="ur">Urdu</option>
+        <option value="ar">Arabic</option>
+    </select>
+
+    <button id="voice-toggle">Voice OFF</button>
+    <a href="#contact" id="contact-link">Contact Us</a>
+</div>
+
+<div class="controls">
+    <input type="text" id="userInput" placeholder="Ask anything...">
+    <button onclick="send()">Send</button>
+</div>
+
+<!-- Contact Section -->
+<div id="contact" class="contact">
+    <h2>Contact NeoMind AI</h2>
+    <p>Email: <a href="mailto:neomindai@example.com">neomindai@example.com</a></p>
+    <p>Twitter: <a href="https://twitter.com/NeoMindAI" target="_blank">@NeoMindAI</a></p>
+    <p>Discord: NeoMindAI#1234</p>
+    <p>GitHub: <a href="https://github.com/yourusername/NeoMind-AI" target="_blank">NeoMind AI Repo</a></p>
+    <a href="#" onclick="window.scrollTo(0,0)">Back to Home</a>
+</div>
+
+<script>
+let voiceMode=false;
+document.getElementById("voice-toggle").addEventListener("click", ()=>{
+    voiceMode=!voiceMode;
+    document.getElementById("voice-toggle").innerText = voiceMode?"Voice ON":"Voice OFF";
+});
+
+const chatBox = document.getElementById("chat-box");
+
+function addMsg(content,sender,isMedia=false){
+    const div=document.createElement("div");
+    div.className="msg "+sender;
+    if(isMedia){ div.innerHTML=content; } else { div.innerText=content; }
+    chatBox.appendChild(div);
+    chatBox.scrollTop=chatBox.scrollHeight;
+}
+
+async function send(){
+    const input=document.getElementById("userInput");
+    let text=input.value;
+    if(!text) return;
+    addMsg(text,"user");
+    input.value="";
+    const mode=document.getElementById("mode").value;
+    if(mode=="chat"){
+        let resp=await puter.ai.chat(text);
+        addMsg(resp,"ai");
+        if(voiceMode){
+            let speech=new SpeechSynthesisUtterance(resp);
+            speech.lang=document.getElementById("lang").value;
+            window.speechSynthesis.speak(speech);
+        }
+    }
+    if(mode=="image"){
+        let img=await puter.ai.txt2img(text);
+        addMsg('<img src="'+img.src+'">',"ai",true);
+    }
+    if(mode=="video"){
+        addMsg("🎬 Video generation coming soon (requires GPU)","ai");
+    }
+}
+</script>
+
+</body>
+</html>
+"""
+
+# ----------------- Flask Route -----------------
+@app.route("/")
+def home():
+    return render_template_string(html_template)
+
+# ----------------- Run App -----------------
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)
